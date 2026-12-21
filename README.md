@@ -21,6 +21,7 @@ Gebaut mit [FastMCP](https://gofastmcp.com) (Python).
 - [Nutzung mit einem MCP-Client](#nutzung-mit-einem-mcp-client-zb-claude-desktop)
 - [Verfügbare Werkzeuge](#verfügbare-werkzeuge)
 - [Wichtige Hinweise zur Vereinsflieger-API](#wichtige-hinweise-zur-vereinsflieger-api)
+- [Testen](#testen)
 - [Entwicklung](#entwicklung)
 - [Roadmap](#roadmap)
 - [Lizenz](#lizenz)
@@ -240,7 +241,12 @@ jeweiligen Abschnitt der REST-API-Spezifikation.
 - **UTC-Zeiten**: Start- und Landezeiten werden von der API in UTC erwartet
   bzw. geliefert.
 
-## Entwicklung
+## Testen
+
+Es gibt drei sinnvolle Teststufen – von "läuft der Code?" bis "funktioniert
+das echte Konto?".
+
+### 1. Automatisierte Tests (keine Zugangsdaten nötig)
 
 ```bash
 pip install -e ".[dev]"
@@ -249,6 +255,61 @@ pytest
 
 Die Tests verwenden einen simulierten HTTP-Transport (`httpx.MockTransport`)
 und benötigen daher keine echten Vereinsflieger-Zugangsdaten.
+
+### 2. Werkzeug-Katalog prüfen (keine Zugangsdaten nötig)
+
+Prüft, ob der Server startet und alle Werkzeuge mit korrekten Schemas
+registriert sind – ohne dass eine Anmeldung bei Vereinsflieger stattfindet:
+
+```bash
+pip install .
+fastmcp list --command "vereinsflieger-mcp"
+```
+
+(`fastmcp` kommt mit der `fastmcp`-Abhängigkeit automatisch mit; falls der
+Befehl nicht gefunden wird, zusätzlich `pip install fastmcp` ausführen.)
+
+### 3. Echter Funktionstest mit deinem Vereinsflieger-Konto
+
+Zuerst `.env` anlegen (siehe [Konfiguration](#konfiguration)) und laden:
+
+```bash
+cp .env.example .env   # Zugangsdaten eintragen
+set -a && source .env && set +a
+```
+
+Einzelnes Werkzeug aufrufen, z. B. den eigenen Benutzer abrufen:
+
+```bash
+fastmcp call --command "vereinsflieger-mcp" --target vereinsflieger_get_current_user
+```
+
+Oder mit Parametern, z. B. die letzten 5 eigenen Flüge:
+
+```bash
+fastmcp call --command "vereinsflieger-mcp" --target vereinsflieger_list_my_flights count=5
+```
+
+Bei falscher oder fehlender Konfiguration liefert der Server eine klare
+deutsche Fehlermeldung statt eines Absturzes (z. B. "Umgebungsvariable
+VF_USERNAME ist nicht gesetzt...").
+
+Für eine interaktive Oberfläche eignet sich der offizielle
+[MCP Inspector](https://github.com/modelcontextprotocol/inspector):
+
+```bash
+npx @modelcontextprotocol/inspector vereinsflieger-mcp
+```
+
+Dort lassen sich alle 22 Werkzeuge einzeln mit beliebigen Parametern
+aufrufen und die JSON-Antworten direkt einsehen.
+
+### 4. Im echten MCP-Client (z. B. Claude Desktop)
+
+Siehe [Nutzung mit einem MCP-Client](#nutzung-mit-einem-mcp-client-zb-claude-desktop)
+weiter oben – dort direkt mit dem Assistenten in natürlicher Sprache testen.
+
+## Entwicklung
 
 Projektstruktur:
 
