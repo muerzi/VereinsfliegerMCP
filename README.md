@@ -27,7 +27,7 @@ Gebaut mit [FastMCP](https://gofastmcp.com) (Python).
 
 ## Funktionsumfang
 
-Diese erste Ausbaustufe deckt die Abschnitte **2 bis 4.6** der offiziellen
+Diese Ausbaustufe deckt die Abschnitte **2 bis 7** der offiziellen
 Vereinsflieger REST-API-Spezifikation (Stand 29.07.2025) ab:
 
 - **Anmeldung** – automatische Sitzungsverwaltung im Hintergrund, plus Abruf der
@@ -37,12 +37,16 @@ Vereinsflieger REST-API-Spezifikation (Stand 29.07.2025) ab:
   Zeitraum, pro Luftfahrzeug, pro Person, eigene Flüge, zuletzt geändert).
 - **Kalender und Termine** – öffentlichen Kalender und eigenen Kalender
   auslesen sowie Vereinstermine auslesen, anlegen, bearbeiten und löschen.
+- **Mitglieder** – vollständige Mitgliederliste auslesen.
+- **Reservierungen** – aktuelle Reservierungen auslesen.
+- **Instandhaltung** – aktuelle Zellenzeiten (Motorzeit, Flugzeit, Landungen,
+  Schleppstarts) eines Luftfahrzeugs auslesen.
 
-Insgesamt stehen **19 Werkzeuge** zur Verfügung (Details siehe
+Insgesamt stehen **22 Werkzeuge** zur Verfügung (Details siehe
 [Verfügbare Werkzeuge](#verfügbare-werkzeuge)). Weitere Bereiche der API
-(Mitglieder, Reservierungen, Instandhaltung, Finanzen, Arbeitsstunden,
-Allgemeiner Verkauf, Datensicherung, Gutscheine) sind für spätere
-Ausbaustufen vorgesehen, siehe [Roadmap](#roadmap).
+(Finanzen/Buchungen, Arbeitsstunden, Allgemeiner Verkauf, Datensicherung,
+Gutscheine) sind für spätere Ausbaustufen vorgesehen, siehe
+[Roadmap](#roadmap).
 
 ## Voraussetzungen
 
@@ -204,6 +208,24 @@ jeweiligen Abschnitt der REST-API-Spezifikation.
 | `vereinsflieger_update_appointment` | 4.5 | Bestehenden Termin bearbeiten. |
 | `vereinsflieger_delete_appointment` | 4.6 | Termin löschen. |
 
+### Mitglieder (Abschnitt 5)
+
+| Werkzeug | API-Abschnitt | Beschreibung |
+|---|---|---|
+| `vereinsflieger_list_members` | 5.1 | Vollständige Mitgliederliste auslesen (benötigt das Recht 'Mitgliederdaten bearbeiten'). |
+
+### Reservierungen (Abschnitt 6)
+
+| Werkzeug | API-Abschnitt | Beschreibung |
+|---|---|---|
+| `vereinsflieger_list_active_reservations` | 6.1 | Aktuelle Reservierungen auslesen. |
+
+### Instandhaltung (Abschnitt 7)
+
+| Werkzeug | API-Abschnitt | Beschreibung |
+|---|---|---|
+| `vereinsflieger_get_airplane_maintenance` | 7.1 | Aktuelle Zellenzeiten (Motorzeit, Flugzeit, Landungen, Schleppstarts) eines Luftfahrzeugs auslesen. |
+
 ## Wichtige Hinweise zur Vereinsflieger-API
 
 - **Rate-Limit**: Vereinsflieger begrenzt die Nutzung auf **500 Anfragen pro
@@ -244,9 +266,6 @@ tests/         # Unit-Tests
 Geplante Erweiterungen für künftige Ausbaustufen (Abschnitte der
 REST-API-Spezifikation):
 
-- Abschnitt 5 – Mitglieder
-- Abschnitt 6 – Reservierungen
-- Abschnitt 7 – Instandhaltung
 - Abschnitt 8 – Finanzen / Buchungen
 - Abschnitt 9 – Arbeitsstunden
 - Abschnitt 10 – Allgemeiner Verkauf

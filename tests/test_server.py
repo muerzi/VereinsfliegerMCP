@@ -32,10 +32,13 @@ async def test_all_tools_are_registered() -> None:
     async with Client(srv.mcp) as client:
         tools = await client.list_tools()
     names = {t.name for t in tools}
-    assert len(names) == 19
+    assert len(names) == 22
     assert "vereinsflieger_get_current_user" in names
     assert "vereinsflieger_create_flight" in names
     assert "vereinsflieger_delete_appointment" in names
+    assert "vereinsflieger_list_members" in names
+    assert "vereinsflieger_list_active_reservations" in names
+    assert "vereinsflieger_get_airplane_maintenance" in names
 
 
 @pytest.mark.asyncio
@@ -94,3 +97,45 @@ async def test_public_calendar_uses_call_public(monkeypatch: pytest.MonkeyPatch)
     path, params = fake.public_calls[0]
     assert path == "/interface/rest/calendar/list/public"
     assert params["hpaccesscode"] == "abc123"
+
+
+@pytest.mark.asyncio
+async def test_list_members_calls_user_list(monkeypatch: pytest.MonkeyPatch) -> None:
+    fake = _RecordingClient(response=[{"uid": 1, "lastname": "Mustermann"}])
+    monkeypatch.setattr(srv, "get_client", lambda: fake)
+
+    result = await srv.vereinsflieger_list_members()
+
+    assert result == [{"uid": 1, "lastname": "Mustermann"}]
+    method, path, params = fake.calls[0]
+    assert method == "POST"
+    assert path == "/interface/rest/user/list"
+    assert params == {}
+
+
+@pytest.mark.asyncio
+async def test_list_active_reservations_calls_reservation_endpoint(monkeypatch: pytest.MonkeyPatch) -> None:
+    fake = _RecordingClient(response=[{"prid": 1}])
+    monkeypatch.setattr(srv, "get_client", lambda: fake)
+
+    result = await srv.vereinsflieger_list_active_reservations()
+
+    assert result == [{"prid": 1}]
+    method, path, params = fake.calls[0]
+    assert method == "POST"
+    assert path == "/interface/rest/reservation/list/active"
+    assert params == {}
+
+
+@pytest.mark.asyncio
+async def test_airplane_maintenance_uses_callsign_in_path_and_body(monkeypatch: pytest.MonkeyPatch) -> None:
+    fake = _RecordingClient(response={"motortime": 123.4, "towcount": 7})
+    monkeypatch.setattr(srv, "get_client", lambda: fake)
+
+    result = await srv.vereinsflieger_get_airplane_maintenance(callsign="D-TEST")
+
+    assert result == {"motortime": 123.4, "towcount": 7}
+    method, path, params = fake.calls[0]
+    assert method == "POST"
+    assert path == "/interface/rest/maintenance/airplane/D-TEST"
+    assert params["callsign"] == "D-TEST"
