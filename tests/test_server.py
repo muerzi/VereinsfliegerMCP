@@ -32,13 +32,15 @@ async def test_all_tools_are_registered() -> None:
     async with Client(srv.mcp) as client:
         tools = await client.list_tools()
     names = {t.name for t in tools}
-    assert len(names) == 22
+    assert len(names) == 28
     assert "vereinsflieger_get_current_user" in names
     assert "vereinsflieger_create_flight" in names
     assert "vereinsflieger_delete_appointment" in names
     assert "vereinsflieger_list_members" in names
     assert "vereinsflieger_list_active_reservations" in names
     assert "vereinsflieger_get_airplane_maintenance" in names
+    assert "vereinsflieger_create_booking" in names
+    assert "vereinsflieger_list_bookings_by_daterange" in names
 
 
 @pytest.mark.asyncio
@@ -139,3 +141,53 @@ async def test_airplane_maintenance_uses_callsign_in_path_and_body(monkeypatch: 
     assert method == "POST"
     assert path == "/interface/rest/maintenance/airplane/D-TEST"
     assert params["callsign"] == "D-TEST"
+
+
+@pytest.mark.asyncio
+async def test_create_booking_sends_minimal_required_fields(monkeypatch: pytest.MonkeyPatch) -> None:
+    fake = _RecordingClient(response={"adid": 1})
+    monkeypatch.setattr(srv, "get_client", lambda: fake)
+
+    result = await srv.vereinsflieger_create_booking(
+        bookingdate="2026-01-15",
+        value=42.5,
+        debitaccount="1000",
+        creditaccount="2000",
+    )
+
+    assert result == {"adid": 1}
+    method, path, params = fake.calls[0]
+    assert method == "POST"
+    assert path == "/interface/rest/account/add"
+    assert params["bookingdate"] == "2026-01-15"
+    assert params["value"] == 42.5
+    assert params["debitaccount"] == "1000"
+    assert params["creditaccount"] == "2000"
+
+
+@pytest.mark.asyncio
+async def test_update_booking_uses_adid_in_url(monkeypatch: pytest.MonkeyPatch) -> None:
+    fake = _RecordingClient()
+    monkeypatch.setattr(srv, "get_client", lambda: fake)
+
+    await srv.vereinsflieger_update_booking(adid=99, bookingtext="Korrektur")
+
+    method, path, params = fake.calls[0]
+    assert method == "PUT"
+    assert path == "/interface/rest/account/edit/99"
+    assert "adid" not in params
+    assert params["bookingtext"] == "Korrektur"
+
+
+@pytest.mark.asyncio
+async def test_list_bookings_by_year_passes_year(monkeypatch: pytest.MonkeyPatch) -> None:
+    fake = _RecordingClient(response=[{"adid": 1}])
+    monkeypatch.setattr(srv, "get_client", lambda: fake)
+
+    result = await srv.vereinsflieger_list_bookings_by_year(year=2026)
+
+    assert result == [{"adid": 1}]
+    method, path, params = fake.calls[0]
+    assert method == "POST"
+    assert path == "/interface/rest/account/list/year"
+    assert params["year"] == 2026

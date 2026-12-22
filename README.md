@@ -28,7 +28,7 @@ Gebaut mit [FastMCP](https://gofastmcp.com) (Python).
 
 ## Funktionsumfang
 
-Diese Ausbaustufe deckt die Abschnitte **2 bis 7** der offiziellen
+Diese Ausbaustufe deckt die Abschnitte **2 bis 8** der offiziellen
 Vereinsflieger REST-API-Spezifikation (Stand 29.07.2025) ab:
 
 - **Anmeldung** – automatische Sitzungsverwaltung im Hintergrund, plus Abruf der
@@ -42,12 +42,13 @@ Vereinsflieger REST-API-Spezifikation (Stand 29.07.2025) ab:
 - **Reservierungen** – aktuelle Reservierungen auslesen.
 - **Instandhaltung** – aktuelle Zellenzeiten (Motorzeit, Flugzeit, Landungen,
   Schleppstarts) eines Luftfahrzeugs auslesen.
+- **Finanzen / Buchungen** – Buchungen anlegen, bearbeiten, einzeln auslesen
+  sowie über heutigen Tag, ein Jahr oder einen Zeitraum auflisten.
 
-Insgesamt stehen **22 Werkzeuge** zur Verfügung (Details siehe
+Insgesamt stehen **28 Werkzeuge** zur Verfügung (Details siehe
 [Verfügbare Werkzeuge](#verfügbare-werkzeuge)). Weitere Bereiche der API
-(Finanzen/Buchungen, Arbeitsstunden, Allgemeiner Verkauf, Datensicherung,
-Gutscheine) sind für spätere Ausbaustufen vorgesehen, siehe
-[Roadmap](#roadmap).
+(Arbeitsstunden, Allgemeiner Verkauf, Datensicherung, Gutscheine) sind für
+spätere Ausbaustufen vorgesehen, siehe [Roadmap](#roadmap).
 
 ## Voraussetzungen
 
@@ -227,6 +228,17 @@ jeweiligen Abschnitt der REST-API-Spezifikation.
 |---|---|---|
 | `vereinsflieger_get_airplane_maintenance` | 7.1 | Aktuelle Zellenzeiten (Motorzeit, Flugzeit, Landungen, Schleppstarts) eines Luftfahrzeugs auslesen. |
 
+### Finanzen – Buchungen (Abschnitt 8)
+
+| Werkzeug | API-Abschnitt | Beschreibung |
+|---|---|---|
+| `vereinsflieger_create_booking` | 8.1 | Neue Buchung anlegen (erfordert Buchhaltungsmodus Version 2). |
+| `vereinsflieger_update_booking` | 8.2 | Bestehende Buchung bearbeiten. |
+| `vereinsflieger_get_booking` | 8.3 | Einzelne Buchung auslesen. |
+| `vereinsflieger_list_bookings_today` | 8.4 | Buchungen mit heutigem Buchungsdatum auflisten. |
+| `vereinsflieger_list_bookings_by_year` | 8.5 | Buchungen eines Jahres auflisten. |
+| `vereinsflieger_list_bookings_by_daterange` | 8.6 | Buchungen für einen Zeitraum auflisten. |
+
 ## Wichtige Hinweise zur Vereinsflieger-API
 
 - **Rate-Limit**: Vereinsflieger begrenzt die Nutzung auf **500 Anfragen pro
@@ -301,7 +313,7 @@ Für eine interaktive Oberfläche eignet sich der offizielle
 npx @modelcontextprotocol/inspector vereinsflieger-mcp
 ```
 
-Dort lassen sich alle 22 Werkzeuge einzeln mit beliebigen Parametern
+Dort lassen sich alle 28 Werkzeuge einzeln mit beliebigen Parametern
 aufrufen und die JSON-Antworten direkt einsehen.
 
 ### 4. Im echten MCP-Client (z. B. Claude Desktop)
@@ -327,7 +339,6 @@ tests/         # Unit-Tests
 Geplante Erweiterungen für künftige Ausbaustufen (Abschnitte der
 REST-API-Spezifikation):
 
-- Abschnitt 8 – Finanzen / Buchungen
 - Abschnitt 9 – Arbeitsstunden
 - Abschnitt 10 – Allgemeiner Verkauf
 - Abschnitt 11 – Datensicherung
