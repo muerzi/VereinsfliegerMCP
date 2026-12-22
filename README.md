@@ -23,13 +23,12 @@ Gebaut mit [FastMCP](https://gofastmcp.com) (Python).
 - [Wichtige Hinweise zur Vereinsflieger-API](#wichtige-hinweise-zur-vereinsflieger-api)
 - [Testen](#testen)
 - [Entwicklung](#entwicklung)
-- [Roadmap](#roadmap)
 - [Lizenz](#lizenz)
 
 ## Funktionsumfang
 
-Diese Ausbaustufe deckt die Abschnitte **2 bis 8** der offiziellen
-Vereinsflieger REST-API-Spezifikation (Stand 29.07.2025) ab:
+Dieser Server deckt die **komplette** REST-API-Spezifikation von
+Vereinsflieger.de (Stand 29.07.2025) ab – Abschnitt 2 bis 12:
 
 - **Anmeldung** – automatische Sitzungsverwaltung im Hintergrund, plus Abruf der
   eigenen Benutzerdaten.
@@ -44,11 +43,16 @@ Vereinsflieger REST-API-Spezifikation (Stand 29.07.2025) ab:
   Schleppstarts) eines Luftfahrzeugs auslesen.
 - **Finanzen / Buchungen** – Buchungen anlegen, bearbeiten, einzeln auslesen
   sowie über heutigen Tag, ein Jahr oder einen Zeitraum auflisten.
+- **Arbeitsstunden** – Arbeitsstunden auslesen und anlegen sowie
+  Arbeitsstundenkategorien auslesen.
+- **Allgemeiner Verkauf** – Artikelliste auslesen, Verkäufe über verschiedene
+  Filter auflisten (Zeitraum, zuletzt geändert, Datum, heute) sowie Verkäufe
+  anlegen.
+- **Datensicherung** – aktuelle Datensicherungsdatei (ZIP) abrufen.
+- **Gutscheine** – Gutscheinliste auslesen und Gutscheine anlegen.
 
-Insgesamt stehen **28 Werkzeuge** zur Verfügung (Details siehe
-[Verfügbare Werkzeuge](#verfügbare-werkzeuge)). Weitere Bereiche der API
-(Arbeitsstunden, Allgemeiner Verkauf, Datensicherung, Gutscheine) sind für
-spätere Ausbaustufen vorgesehen, siehe [Roadmap](#roadmap).
+Insgesamt stehen **40 Werkzeuge** zur Verfügung (Details siehe
+[Verfügbare Werkzeuge](#verfügbare-werkzeuge)).
 
 ## Voraussetzungen
 
@@ -239,6 +243,38 @@ jeweiligen Abschnitt der REST-API-Spezifikation.
 | `vereinsflieger_list_bookings_by_year` | 8.5 | Buchungen eines Jahres auflisten. |
 | `vereinsflieger_list_bookings_by_daterange` | 8.6 | Buchungen für einen Zeitraum auflisten. |
 
+### Arbeitsstunden (Abschnitt 9)
+
+| Werkzeug | API-Abschnitt | Beschreibung |
+|---|---|---|
+| `vereinsflieger_list_workhours` | 9.1 | Arbeitsstunden für einen Zeitraum auslesen. |
+| `vereinsflieger_create_workhours` | 9.2 | Neuen Arbeitsstunden-Datensatz anlegen. |
+| `vereinsflieger_list_workhour_categories` | 9.3 | Arbeitsstundenkategorien auslesen. |
+
+### Allgemeiner Verkauf (Abschnitt 10)
+
+| Werkzeug | API-Abschnitt | Beschreibung |
+|---|---|---|
+| `vereinsflieger_list_articles` | 10.1 | Artikelliste auslesen. |
+| `vereinsflieger_list_sales_by_daterange` | 10.2 | Verkäufe für einen Zeitraum auflisten. |
+| `vereinsflieger_list_sales_modified` | 10.3 | Zuletzt geänderte Verkäufe auflisten. |
+| `vereinsflieger_list_sales_by_date` | 10.4 | Verkäufe für ein bestimmtes Leistungsdatum auflisten. |
+| `vereinsflieger_list_sales_today` | 10.5 | Heutige Verkäufe auflisten. |
+| `vereinsflieger_create_sale` | 10.6 | Neuen Verkauf anlegen. |
+
+### Datensicherung (Abschnitt 11)
+
+| Werkzeug | API-Abschnitt | Beschreibung |
+|---|---|---|
+| `vereinsflieger_get_backup` | 11.1 | Aktuelle Datensicherungsdatei (ZIP) abrufen. |
+
+### Gutscheine (Abschnitt 12)
+
+| Werkzeug | API-Abschnitt | Beschreibung |
+|---|---|---|
+| `vereinsflieger_list_vouchers` | 12.1 | Gutscheinliste auslesen. |
+| `vereinsflieger_create_voucher` | 12.2 | Neuen Gutschein anlegen. |
+
 ## Wichtige Hinweise zur Vereinsflieger-API
 
 - **Rate-Limit**: Vereinsflieger begrenzt die Nutzung auf **500 Anfragen pro
@@ -313,7 +349,7 @@ Für eine interaktive Oberfläche eignet sich der offizielle
 npx @modelcontextprotocol/inspector vereinsflieger-mcp
 ```
 
-Dort lassen sich alle 28 Werkzeuge einzeln mit beliebigen Parametern
+Dort lassen sich alle 40 Werkzeuge einzeln mit beliebigen Parametern
 aufrufen und die JSON-Antworten direkt einsehen.
 
 ### 4. Im echten MCP-Client (z. B. Claude Desktop)
@@ -333,16 +369,6 @@ src/vereinsflieger_mcp/
   __main__.py  # CLI-Einstiegspunkt (vereinsflieger-mcp)
 tests/         # Unit-Tests
 ```
-
-## Roadmap
-
-Geplante Erweiterungen für künftige Ausbaustufen (Abschnitte der
-REST-API-Spezifikation):
-
-- Abschnitt 9 – Arbeitsstunden
-- Abschnitt 10 – Allgemeiner Verkauf
-- Abschnitt 11 – Datensicherung
-- Abschnitt 12 – Gutscheine
 
 ## Lizenz
 

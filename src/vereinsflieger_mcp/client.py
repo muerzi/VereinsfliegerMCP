@@ -129,6 +129,29 @@ class VereinsfliegerClient:
         resp = await self._http.post(path, data=clean_params)
         return self._parse_response(resp, "POST", path)
 
+    async def call_binary(self, method: str, path: str) -> bytes:
+        """Führt einen authentifizierten Aufruf aus, dessen Antwort eine Binärdatei ist
+        (z. B. die Datensicherungs-ZIP-Datei, Abschnitt 11.1)."""
+        for attempt in range(2):
+            token = await self._ensure_token()
+            resp = await self._http.request(method, path, params={"accesstoken": token})
+
+            if resp.status_code == 401 and attempt == 0:
+                self._accesstoken = None
+                continue
+
+            if resp.status_code >= 400:
+                raise VereinsfliegerAPIError(
+                    f"Vereinsflieger-API-Fehler {resp.status_code} bei {method} {path}: {resp.text}",
+                    status_code=resp.status_code,
+                )
+            return resp.content
+
+        raise VereinsfliegerAPIError(
+            f"Anfrage an {method} {path} ist auch nach erneuter Anmeldung nicht autorisiert.",
+            status_code=401,
+        )
+
     @staticmethod
     def _parse_response(resp: httpx.Response, method: str, path: str) -> Any:
         if resp.status_code >= 400:
