@@ -1,8 +1,9 @@
 """FastMCP-Server mit Tools für die Vereinsflieger.de REST-API.
 
-Diese erste Ausbaustufe deckt die Abschnitte 2 (Anmeldefunktionen),
-3 (Flugdatenerfassung) und 4.1–4.6 (Kalender und Termine) der
-REST-API-Spezifikation vom 29.07.2025 ab.
+Diese Ausbaustufe deckt die Abschnitte 2 (Anmeldefunktionen),
+3 (Flugdatenerfassung), 4.1–4.6 (Kalender und Termine), 5 (Mitglieder),
+6 (Reservierungen) und 7 (Instandhaltung) der REST-API-Spezifikation vom
+29.07.2025 ab.
 
 Die eigentliche Sitzungsverwaltung (Abschnitte 2.1–2.3: Accesstoken
 anfordern, Anmelden, Abmelden) wird transparent von `VereinsfliegerClient`
@@ -543,3 +544,95 @@ async def vereinsflieger_delete_appointment(
     """Löscht einen Vereinstermin unwiderruflich (Endpunkt `calendar/delete/{apoid}`, Abschnitt 4.6)."""
     await _call("DELETE", f"/interface/rest/calendar/delete/{apoid}")
     return {"deleted": True, "apoid": apoid}
+
+
+# ---------------------------------------------------------------------------
+# 5. Mitglieder
+# ---------------------------------------------------------------------------
+
+
+@mcp.tool(
+    name="vereinsflieger_list_members",
+    annotations={
+        "title": "Mitgliederliste auslesen",
+        "readOnlyHint": True,
+        "destructiveHint": False,
+        "idempotentHint": True,
+        "openWorldHint": True,
+    },
+)
+async def vereinsflieger_list_members() -> Any:
+    """Liest die vollständige Mitgliederliste des Vereins aus (Endpunkt `user/list`, Abschnitt 5.1).
+
+    Hinweis: Hierfür wird im Vereinsflieger-Konto das Recht 'Mitgliederdaten
+    bearbeiten' benötigt, sonst liefert die API einen 401-Fehler.
+
+    Rückgabe (JSON je Mitglied) u. a.: uid, title, firstname, lastname, careof,
+    street, zipcode, town, email, gender, birthday, birthplace, homenumber,
+    mobilenumber, phonenumber, phonenumber2, carlicenseplate, identification,
+    natoid, policecert_validto, ice_contact1, ice_contact2, memberid,
+    memberbegin, memberend, lettertitle, memberstatus, country,
+    bankaccountname, directdebitauth, iban, bic, mandate, mandatedate,
+    roles (Liste), mailrecipient, sector (Liste), functions (Liste),
+    educations (nicht beendete Lehrpläne), prop(x) (weitere Eigenschaften),
+    accounts (Sachkonten), keymanagement (zugeordnete Schlüssel),
+    stateassociation (Mitgliedsstatus im Landesverband).
+    """
+    return await _call("POST", "/interface/rest/user/list")
+
+
+# ---------------------------------------------------------------------------
+# 6. Reservierungen
+# ---------------------------------------------------------------------------
+
+
+@mcp.tool(
+    name="vereinsflieger_list_active_reservations",
+    annotations={
+        "title": "Aktuelle Reservierungen auslesen",
+        "readOnlyHint": True,
+        "destructiveHint": False,
+        "idempotentHint": True,
+        "openWorldHint": True,
+    },
+)
+async def vereinsflieger_list_active_reservations() -> Any:
+    """Liest die aktuellen Reservierungen aus (Endpunkt `reservation/list/active`, Abschnitt 6.1).
+
+    Rückgabe (JSON je Reservierung): prid (ReservierungsId), datefrom, dateto,
+    comment, freeseats (freie Sitze), uid/user (Pilot), uidfi/fi (Fluglehrer),
+    type (Art der Reservierung), ressource (Bezeichnung der Ressource, z. B.
+    Luftfahrzeug), daterange (Zeitraum im Klartext), duration (Dauer im Klartext).
+    """
+    return await _call("POST", "/interface/rest/reservation/list/active")
+
+
+# ---------------------------------------------------------------------------
+# 7. Instandhaltung
+# ---------------------------------------------------------------------------
+
+
+@mcp.tool(
+    name="vereinsflieger_get_airplane_maintenance",
+    annotations={
+        "title": "Zellenzeiten eines Luftfahrzeugs auslesen",
+        "readOnlyHint": True,
+        "destructiveHint": False,
+        "idempotentHint": True,
+        "openWorldHint": True,
+    },
+)
+async def vereinsflieger_get_airplane_maintenance(
+    callsign: Annotated[str, Field(description="Kennzeichen des Luftfahrzeugs, z. B. 'D-EXYZ'.", min_length=1)],
+) -> Any:
+    """Liest die aktuellen Zellenzeiten eines Luftfahrzeugs aus (Endpunkt `maintenance/airplane/{callsign}`, Abschnitt 7.1).
+
+    Rückgabe (JSON): motortime (aktueller Motorzählerstand in Industriestunden),
+    flighttime (aktueller Flugzeitenstand), landingcount (aktuelle Anzahl der
+    Landungen), towcount (aktuelle Anzahl der Schleppstarts).
+    """
+    return await _call(
+        "POST",
+        f"/interface/rest/maintenance/airplane/{callsign}",
+        callsign=callsign,
+    )
