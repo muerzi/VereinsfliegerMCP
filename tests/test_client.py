@@ -139,3 +139,22 @@ async def test_public_calendar_does_not_authenticate() -> None:
     assert result == [{"title": "Vereinsfest"}]
     assert accesstoken_calls["count"] == 0
     await client.aclose()
+
+
+@pytest.mark.asyncio
+async def test_call_binary_returns_raw_bytes() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/interface/rest/auth/accesstoken":
+            return httpx.Response(200, json={"accesstoken": "tok"})
+        if request.url.path == "/interface/rest/auth/signin":
+            return httpx.Response(200)
+        if request.url.path == "/interface/rest/backup/getzip":
+            assert request.url.params["accesstoken"] == "tok"
+            return httpx.Response(200, content=b"PK\x03\x04fakezip")
+        return httpx.Response(404)
+
+    client = _client_with_handler(handler)
+    result = await client.call_binary("GET", "/interface/rest/backup/getzip")
+
+    assert result == b"PK\x03\x04fakezip"
+    await client.aclose()
