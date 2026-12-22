@@ -2,8 +2,8 @@
 
 Diese Ausbaustufe deckt die Abschnitte 2 (Anmeldefunktionen),
 3 (Flugdatenerfassung), 4.1–4.6 (Kalender und Termine), 5 (Mitglieder),
-6 (Reservierungen) und 7 (Instandhaltung) der REST-API-Spezifikation vom
-29.07.2025 ab.
+6 (Reservierungen), 7 (Instandhaltung) und 8 (Finanzen - Buchungen) der
+REST-API-Spezifikation vom 29.07.2025 ab.
 
 Die eigentliche Sitzungsverwaltung (Abschnitte 2.1–2.3: Accesstoken
 anfordern, Anmelden, Abmelden) wird transparent von `VereinsfliegerClient`
@@ -636,3 +636,152 @@ async def vereinsflieger_get_airplane_maintenance(
         f"/interface/rest/maintenance/airplane/{callsign}",
         callsign=callsign,
     )
+
+
+# ---------------------------------------------------------------------------
+# 8. Finanzen - Buchungen
+# ---------------------------------------------------------------------------
+
+
+@mcp.tool(
+    name="vereinsflieger_create_booking",
+    annotations={
+        "title": "Buchung anlegen",
+        "readOnlyHint": False,
+        "destructiveHint": False,
+        "idempotentHint": False,
+        "openWorldHint": True,
+    },
+)
+async def vereinsflieger_create_booking(
+    bookingdate: Annotated[str, Field(description="Buchungsdatum im Format 'YYYY-mm-dd'.", pattern=DATE_PATTERN)],
+    value: Annotated[float, Field(description="Bruttobetrag der Buchung (muss größer als 0,00 sein).", gt=0)],
+    debitaccount: Annotated[str, Field(description="Sachkontennummer des Sollkontos.", min_length=1)],
+    creditaccount: Annotated[str, Field(description="Sachkontennummer des Habenkontos.", min_length=1)],
+    salestax: Annotated[Optional[float], Field(description="Mehrwertsteuer in Prozent (gültiger MwSt-Eintrag aus den Stammdaten).", ge=0)] = None,
+    taxaccount: Annotated[Optional[str], Field(description="Sachkontennummer des Steuerkontos.")] = None,
+    accountreference: Annotated[Optional[str], Field(description="Belegart (Kurzbezeichnung aus den Stammdaten).")] = None,
+    accountreferenceid: Annotated[Optional[int], Field(description="Belegnummer.")] = None,
+    bookingtext: Annotated[Optional[str], Field(description="Buchungstext.")] = None,
+    costtype: Annotated[Optional[str], Field(description="Gebührenbereich.")] = None,
+    spid: Annotated[Optional[int], Field(description="Id der Sphäre.")] = None,
+) -> Any:
+    """Legt eine neue Buchung an (Endpunkt `account/add`, Abschnitt 8.1).
+
+    Voraussetzung ist, dass der Verein den Buchhaltungsmodus Version 2
+    verwendet. `bookingdate`, `value`, `debitaccount` und `creditaccount`
+    bilden die Mindestangaben für eine gültige doppelte Buchung.
+
+    Rückgabe: Die neu angelegte Buchung als JSON (gleiches Format wie
+    `vereinsflieger_get_booking`).
+    """
+    params = dict(locals())
+    return await _call("POST", "/interface/rest/account/add", **params)
+
+
+@mcp.tool(
+    name="vereinsflieger_update_booking",
+    annotations={
+        "title": "Buchung bearbeiten",
+        "readOnlyHint": False,
+        "destructiveHint": False,
+        "idempotentHint": True,
+        "openWorldHint": True,
+    },
+)
+async def vereinsflieger_update_booking(
+    adid: Annotated[int, Field(description="Eindeutige Buchungsnummer der zu bearbeitenden Buchung.")],
+    bookingdate: Annotated[Optional[str], Field(description="Buchungsdatum im Format 'YYYY-mm-dd'.", pattern=DATE_PATTERN)] = None,
+    value: Annotated[Optional[float], Field(description="Bruttobetrag der Buchung (muss größer als 0,00 sein).", gt=0)] = None,
+    salestax: Annotated[Optional[float], Field(description="Mehrwertsteuer in Prozent (gültiger MwSt-Eintrag aus den Stammdaten).", ge=0)] = None,
+    debitaccount: Annotated[Optional[str], Field(description="Sachkontennummer des Sollkontos.")] = None,
+    creditaccount: Annotated[Optional[str], Field(description="Sachkontennummer des Habenkontos.")] = None,
+    taxaccount: Annotated[Optional[str], Field(description="Sachkontennummer des Steuerkontos.")] = None,
+    accountreference: Annotated[Optional[str], Field(description="Belegart (Kurzbezeichnung aus den Stammdaten).")] = None,
+    accountreferenceid: Annotated[Optional[int], Field(description="Belegnummer.")] = None,
+    bookingtext: Annotated[Optional[str], Field(description="Buchungstext.")] = None,
+    costtype: Annotated[Optional[str], Field(description="Gebührenbereich.")] = None,
+    spid: Annotated[Optional[int], Field(description="Id der Sphäre.")] = None,
+) -> Any:
+    """Bearbeitet eine bestehende Buchung (Endpunkt `account/edit/{adid}`, Abschnitt 8.2).
+
+    Alle Felder außer `adid` sind optional; nur angegebene Felder werden geändert.
+
+    Rückgabe: Die aktualisierte Buchung als JSON.
+    """
+    params = dict(locals())
+    adid_value = params.pop("adid")
+    return await _call("PUT", f"/interface/rest/account/edit/{adid_value}", **params)
+
+
+@mcp.tool(
+    name="vereinsflieger_get_booking",
+    annotations={
+        "title": "Einzelne Buchung auslesen",
+        "readOnlyHint": True,
+        "destructiveHint": False,
+        "idempotentHint": True,
+        "openWorldHint": True,
+    },
+)
+async def vereinsflieger_get_booking(
+    adid: Annotated[int, Field(description="Eindeutige Buchungsnummer.")],
+) -> Any:
+    """Liest die Details einer einzelnen Buchung aus (Endpunkt `account/get/{adid}`, Abschnitt 8.3).
+
+    Rückgabe (JSON): adid, createtime, modifytime, bookingdate, bookingtext,
+    value (Bruttowert), netvalue (Nettowert), salestax, debitaccount,
+    creditaccount, taxaccount, accountreference, accountreferenceid,
+    costtype, spid, bookingerror (1 = Buchung ist fehlerhaft).
+    """
+    return await _call("POST", f"/interface/rest/account/get/{adid}")
+
+
+@mcp.tool(
+    name="vereinsflieger_list_bookings_today",
+    annotations={
+        "title": "Heutige Buchungen auflisten",
+        "readOnlyHint": True,
+        "destructiveHint": False,
+        "idempotentHint": True,
+        "openWorldHint": True,
+    },
+)
+async def vereinsflieger_list_bookings_today() -> Any:
+    """Listet alle Buchungen mit dem heutigen Buchungsdatum auf (Endpunkt `account/list/today`, Abschnitt 8.4)."""
+    return await _call("POST", "/interface/rest/account/list/today")
+
+
+@mcp.tool(
+    name="vereinsflieger_list_bookings_by_year",
+    annotations={
+        "title": "Buchungen eines Jahres auflisten",
+        "readOnlyHint": True,
+        "destructiveHint": False,
+        "idempotentHint": True,
+        "openWorldHint": True,
+    },
+)
+async def vereinsflieger_list_bookings_by_year(
+    year: Annotated[int, Field(description="Buchungsjahr, z. B. 2026.")],
+) -> Any:
+    """Listet alle Buchungen eines bestimmten Jahres auf (Endpunkt `account/list/year`, Abschnitt 8.5)."""
+    return await _call("POST", "/interface/rest/account/list/year", year=year)
+
+
+@mcp.tool(
+    name="vereinsflieger_list_bookings_by_daterange",
+    annotations={
+        "title": "Buchungen für einen Zeitraum auflisten",
+        "readOnlyHint": True,
+        "destructiveHint": False,
+        "idempotentHint": True,
+        "openWorldHint": True,
+    },
+)
+async def vereinsflieger_list_bookings_by_daterange(
+    datefrom: Annotated[str, Field(description="Startdatum im Format 'YYYY-mm-dd'.", pattern=DATE_PATTERN)],
+    dateto: Annotated[str, Field(description="Enddatum im Format 'YYYY-mm-dd'.", pattern=DATE_PATTERN)],
+) -> Any:
+    """Listet alle Buchungen auf, deren Buchungsdatum in einem Zeitraum liegt (Endpunkt `account/list/daterange`, Abschnitt 8.6)."""
+    return await _call("POST", "/interface/rest/account/list/daterange", datefrom=datefrom, dateto=dateto)
