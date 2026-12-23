@@ -32,9 +32,11 @@ TIME_PATTERN = r"^\d{2}:\d{2}$"
 mcp = FastMCP(
     name="vereinsflieger_mcp",
     instructions=(
-        "Werkzeuge für die Vereinsflieger.de REST-API: Anmeldung/Benutzerinfo, "
-        "Flugdatenerfassung sowie Kalender und Termine. Zugangsdaten werden über "
-        "Umgebungsvariablen konfiguriert, die Anmeldung erfolgt automatisch."
+        "Werkzeuge für die komplette Vereinsflieger.de REST-API: Benutzerinfo, "
+        "Flugdatenerfassung, Kalender und Termine, Mitglieder, Reservierungen, "
+        "Instandhaltung, Finanzen/Buchungen, Arbeitsstunden, Allgemeiner Verkauf, "
+        "Datensicherung und Gutscheine. Zugangsdaten werden über Umgebungsvariablen "
+        "konfiguriert, die Anmeldung erfolgt automatisch."
     ),
 )
 
