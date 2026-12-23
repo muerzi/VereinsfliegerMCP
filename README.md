@@ -110,6 +110,25 @@ docker run -d --rm --name vereinsflieger-mcp \
 
 Der Server ist danach unter `http://localhost:8000/mcp` erreichbar.
 
+#### Mit Docker Compose
+
+Für den dauerhaften Betrieb liegt eine `docker-compose.yml` bei, die den
+Server automatisch baut, mit HTTP-Transport startet und bei einem Neustart
+des Hosts automatisch wieder hochfährt:
+
+```bash
+git clone https://github.com/muerzi/VereinsfliegerMCP.git
+cd VereinsfliegerMCP
+cp .env.example .env
+# .env mit den eigenen Zugangsdaten befüllen (siehe Konfiguration weiter unten)
+
+docker compose up -d --build
+```
+
+Der Server ist danach unter `http://localhost:8000/mcp` erreichbar. Logs
+lassen sich mit `docker compose logs -f` verfolgen, gestoppt wird mit
+`docker compose down`.
+
 ## Konfiguration
 
 Die Konfiguration erfolgt ausschließlich über Umgebungsvariablen. Eine

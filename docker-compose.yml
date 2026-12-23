@@ -1,0 +1,14 @@
+services:
+  vereinsflieger-mcp:
+    build: .
+    image: vereinsflieger-mcp:latest
+    container_name: vereinsflieger-mcp
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      VF_MCP_TRANSPORT: streamable-http
+      VF_MCP_HOST: 0.0.0.0
+      VF_MCP_PORT: 8000
+    ports:
+      - "8000:8000"
